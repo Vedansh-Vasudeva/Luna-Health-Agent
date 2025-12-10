@@ -1,0 +1,10 @@
+venv/
+
+.env
+serviceAccountKey.json
+
+__pycache__/
+*.pyc
+
+chroma_db_health/
+chroma_db_nutrition/

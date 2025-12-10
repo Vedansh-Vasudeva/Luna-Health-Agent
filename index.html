@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luna - Your Health Assistant</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts for a nicer look -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* A little custom CSS to make it look even better */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Style the scrollbar */
+        #chat-container::-webkit-scrollbar {
+            width: 8px;
+        }
+        #chat-container::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        #chat-container::-webkit-scrollbar-thumb {
+            background-color: #cbd5e1;
+            border-radius: 10px;
+            border: 2px solid #f1f5f9;
+        }
+        /* The pulsing dots for the typing indicator */
+        .dot-pulse {
+            position: relative;
+            left: -9999px;
+            width: 10px;
+            height: 10px;
+            border-radius: 5px;
+            background-color: #94a3b8;
+            color: #94a3b8;
+            box-shadow: 9999px 0 0 -5px;
+            animation: dotPulse 1.5s infinite linear;
+            animation-delay: .25s;
+        }
+        .dot-pulse::before, .dot-pulse::after {
+            content: '';
+            display: inline-block;
+            position: absolute;
+            top: 0;
+            width: 10px;
+            height: 10px;
+            border-radius: 5px;
+            background-color: #94a3b8;
+            color: #94a3b8;
+        }
+        .dot-pulse::before {
+            box-shadow: 9984px 0 0 -5px;
+            animation: dotPulseBefore 1.5s infinite linear;
+            animation-delay: 0s;
+        }
+        .dot-pulse::after {
+            box-shadow: 10014px 0 0 -5px;
+            animation: dotPulseAfter 1.5s infinite linear;
+            animation-delay: .5s;
+        }
+        @keyframes dotPulseBefore {
+            0% { box-shadow: 9984px 0 0 -5px; }
+            30% { box-shadow: 9984px 0 0 2px; }
+            60%, 100% { box-shadow: 9984px 0 0 -5px; }
+        }
+        @keyframes dotPulse {
+            0% { box-shadow: 9999px 0 0 -5px; }
+            30% { box-shadow: 9999px 0 0 2px; }
+            60%, 100% { box-shadow: 9999px 0 0 -5px; }
+        }
+        @keyframes dotPulseAfter {
+            0% { box-shadow: 10014px 0 0 -5px; }
+            30% { box-shadow: 10014px 0 0 2px; }
+            60%, 100% { box-shadow: 10014px 0 0 -5px; }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 flex items-center justify-center min-h-screen">
+
+    <!-- Main Chat Window -->
+    <div class="w-full max-w-2xl mx-4 flex flex-col h-[90vh] bg-white rounded-2xl shadow-2xl shadow-slate-300/60">
+
+        <!-- Header -->
+        <div class="p-5 border-b border-slate-200">
+            <div class="flex items-center space-x-3">
+                <div class="p-2 bg-pink-100 rounded-full">
+                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-pink-600"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 0 2l-.15.08a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.38a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1 0-2l.15-.08a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold text-slate-800">Luna</h1>
+                    <p class="text-sm text-slate-500">Your AI Health Assistant</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat Messages Container -->
+        <div id="chat-container" class="flex-1 p-5 overflow-y-auto">
+            <!-- Messages will be added here by JavaScript -->
+            <div class="flex justify-start mb-4">
+                <div class="bg-slate-200 text-slate-800 p-3 rounded-lg max-w-md">
+                    <p>Hi there! I'm Luna, your AI assistant for female sexual health and menstruation. How can I help you today?</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Typing Indicator -->
+        <div id="typing-indicator" class="px-5 py-2 hidden">
+             <div class="flex justify-start mb-4">
+                <div class="bg-slate-200 text-slate-800 p-4 rounded-lg">
+                    <div class="dot-pulse"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Input Form -->
+        <div class="p-5 border-t border-slate-200 bg-slate-50 rounded-b-2xl">
+            <form id="chat-form" class="flex items-center space-x-3">
+                <input type="text" id="chat-input" placeholder="Ask a question about PCOS, periods, etc." class="flex-1 w-full px-4 py-2 text-slate-700 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-400 transition">
+                <button type="submit" class="px-4 py-2 bg-pink-600 text-white font-semibold rounded-lg hover:bg-pink-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-pink-500 disabled:opacity-50 transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Get references to the HTML elements
+        const chatContainer = document.getElementById('chat-container');
+        const chatForm = document.getElementById('chat-form');
+        const chatInput = document.getElementById('chat-input');
+        const typingIndicator = document.getElementById('typing-indicator');
+
+        // The URL of your local Flask backend API
+        const API_URL = 'http://127.0.0.1:5000/ask';
+
+        // Listen for form submission
+        chatForm.addEventListener('submit', async (e) => {
+            e.preventDefault(); // Prevent the default form submission (page reload)
+            const query = chatInput.value.trim();
+
+            if (!query) return; // If the input is empty, do nothing
+
+            // Display the user's message in the chat
+            displayMessage(query, 'user');
+            // Show the typing indicator
+            typingIndicator.classList.remove('hidden');
+            // Clear the input field
+            chatInput.value = '';
+
+            try {
+                // Send the query to the backend API
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query: query })
+                });
+
+                // Hide the typing indicator
+                typingIndicator.classList.add('hidden');
+
+                if (!response.ok) {
+                    // If the response is not successful, display an error
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || 'Something went wrong with the server.');
+                }
+                
+                const data = await response.json();
+                
+                // Display the agent's response
+                displayMessage(data.answer, 'agent');
+                
+                // Display the sources if they exist
+                if (data.sources && data.sources.length > 0) {
+                   displaySources(data.sources);
+                }
+
+            } catch (error) {
+                // Handle any errors during the fetch request
+                console.error("Fetch Error:", error);
+                displayMessage(`Sorry, I encountered an error: ${error.message}`, 'agent', true);
+            }
+        });
+
+        function displayMessage(message, sender, isError = false) {
+            const messageWrapper = document.createElement('div');
+            messageWrapper.className = `flex mb-4 ${sender === 'user' ? 'justify-end' : 'justify-start'}`;
+
+            const messageBubble = document.createElement('div');
+            messageBubble.className = `p-3 rounded-lg max-w-md ${
+                sender === 'user'
+                    ? 'bg-pink-600 text-white'
+                    : isError ? 'bg-red-200 text-red-800' : 'bg-slate-200 text-slate-800'
+            }`;
+            
+            // Sanitize the message to prevent XSS. A simple replacement is okay for this app.
+            // For a production app, use a library like DOMPurify.
+            const sanitizedMessage = message.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+            messageBubble.innerHTML = `<p>${sanitizedMessage.replace(/\n/g, '<br>')}</p>`; // Replace newlines with <br> for proper formatting
+
+            messageWrapper.appendChild(messageBubble);
+            chatContainer.appendChild(messageWrapper);
+
+            // Scroll to the bottom of the chat container
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function displaySources(sources) {
+            const sourcesWrapper = document.createElement('div');
+            sourcesWrapper.className = 'flex justify-start mb-4';
+            
+            // Use a Set to only show unique source names
+            const uniqueSources = [...new Set(sources)];
+
+            let sourcesHtml = '<div class="bg-slate-100 text-slate-600 p-3 rounded-lg max-w-md text-xs">';
+            sourcesHtml += '<h4 class="font-semibold mb-1">Sources:</h4><ul class="list-disc list-inside">';
+            
+            uniqueSources.forEach(source => {
+                // A simple way to make the filename more readable
+                const fileName = source.split(/[\\/]/).pop();
+                sourcesHtml += `<li>${fileName.replace(/_/g, ' ').replace('.txt', '')}</li>`;
+            });
+            
+            sourcesHtml += '</ul></div>';
+            sourcesWrapper.innerHTML = sourcesHtml;
+            chatContainer.appendChild(sourcesWrapper);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+    </script>
+</body>
+</html>
